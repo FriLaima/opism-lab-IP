@@ -35,27 +35,69 @@
 Вивід кроків 1.1, 1.3 і 1.4:
 
 ```text
+root@pc:/lab/work# ip -br -4 addr
+ip route
+lo               UNKNOWN        127.0.0.1/8 
+eth0@if13        UP             192.168.102.47/25 
+default via 192.168.102.1 dev eth0 
+192.168.102.0/25 dev eth0 proto kernel scope link src 192.168.102.47 
+root@pc:/lab/work# ip route get $VPN
+ip route get $SRV
+ip route get $INTRA
+ping -c 2 $VPN
+ping -c 2 $SRV
+192.168.102.109 dev eth0 src 192.168.102.47 uid 0 
+    cache 
+203.0.113.44 via 192.168.102.1 dev eth0 src 192.168.102.47 uid 0 
+    cache 
+172.26.227.59 via 192.168.102.1 dev eth0 src 192.168.102.47 uid 0 
+    cache 
+PING 192.168.102.109 (192.168.102.109) 56(84) bytes of data.
+64 bytes from 192.168.102.109: icmp_seq=1 ttl=64 time=0.093 ms
+64 bytes from 192.168.102.109: icmp_seq=2 ttl=64 time=0.058 ms
 
+--- 192.168.102.109 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1062ms
+rtt min/avg/max/mdev = 0.058/0.075/0.093/0.017 ms
+PING 203.0.113.44 (203.0.113.44) 56(84) bytes of data.
+
+--- 203.0.113.44 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1020ms
+
+root@pc:/lab/work# lg home addr; lg home route
+lg isp addr; lg isp route
+lo               UNKNOWN        127.0.0.1/8 
+lan0@if14        UP             192.168.102.1/25 
+wan0@if17        UP             100.71.80.10/29 
+default via 100.71.80.9 dev wan0 
+100.71.80.8/29 dev wan0 proto kernel scope link src 100.71.80.10 
+192.168.102.0/25 dev lan0 proto kernel scope link src 192.168.102.1 
+lo               UNKNOWN        127.0.0.1/8 
+dc0@if11         UP             203.0.113.1/24 
+cust0@if15       UP             100.71.80.9/29 
+100.71.80.8/29 dev cust0 proto kernel scope link src 100.71.80.9 
+192.0.2.0/24 via 203.0.113.44 dev dc0 
+203.0.113.0/24 dev dc0 proto kernel scope link src 203.0.113.1 
 ```
 
 Розрахунок для власної адреси (крок 1.2), хід розрахунку:
 
 | Показник | Значення |
 |---|---|
-| Адреса і префікс `pc` | |
-| Маска | |
-| Адреса мережі | |
-| Широкомовна адреса | |
-| Кількість адрес вузлів | |
-| Чи належить мережі адреса `vpn` | |
-| Чи належить мережі службова адреса | |
-| Шлюз за замовчуванням | |
+| Адреса і префікс `pc` |  |
+| Маска |  |
+| Адреса мережі |  |
+| Широкомовна адреса |  |
+| Кількість адрес вузлів |  |
+| Чи належить мережі адреса `vpn` |  |
+| Чи належить мережі службова адреса |  |
+| Шлюз за замовчуванням |  |
 
 | Адреса | Маршрут, обраний ядром | Наступний вузол | TTL у відповіді `ping` |
 |---|---|---|---|
-| `vpn` | | | |
-| `srv` | | | — |
-| `intra` | | | — |
+| `vpn` |  |  |  |
+| `srv` |  |  | — |
+| `intra` |  |  | — |
 
 | Маршрутизатор | Інтерфейс | Адреса і префікс | Мережа |
 |---|---|---|---|
