@@ -131,7 +131,7 @@ traceroute to 203.0.113.44 (203.0.113.44), 30 hops max, 60 byte packets
 | Крок | Адреса з трасування | Маршрутизатор або вузол | Інтерфейс (`lan0`, `wan0`, …) |
 |---|---|---|---|
 | 1 | `192.168.102.1` | home | `lan0` |
-| 2 | `100.71.80.9` | isp | cust0 |
+| 2 | `100.71.80.9` | isp | `cust0` |
 | 3 | `203.0.113.44` | srv | одержувач |
 
 1. Чому на кроці 2 трасування показано адресу `isp` у каналі з `home`, а не його адресу в мережі сервера?
@@ -145,7 +145,42 @@ traceroute to 203.0.113.44 (203.0.113.44), 30 hops max, 60 byte packets
 Вивід кроків 3.1 і 3.2:
 
 ```text
+root@pc:/lab/work# ping -c 2 -W 2 $INTRA
+traceroute -n -m 4 $INTRA
+PING 172.26.227.59 (172.26.227.59) 56(84) bytes of data.
+From 100.71.80.9 icmp_seq=1 Destination Net Unreachable
+From 100.71.80.9 icmp_seq=2 Destination Net Unreachable
 
+--- 172.26.227.59 ping statistics ---
+2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1039ms
+
+traceroute to 172.26.227.59 (172.26.227.59), 4 hops max, 60 byte packets
+ 1  192.168.102.1  0.054 ms  0.014 ms  0.011 ms
+ 2  * * *
+ 3  * * *
+ 4  * * *
+root@pc:/lab/work# ip route add 172.26.0.0/16 via $VPN
+ip route
+ip route get $INTRA
+ping -c 2 $INTRA
+traceroute -n $INTRA
+curl -s http://$INTRA/
+default via 192.168.102.1 dev eth0 
+172.26.0.0/16 via 192.168.102.109 dev eth0 
+192.168.102.0/25 dev eth0 proto kernel scope link src 192.168.102.47 
+172.26.227.59 via 192.168.102.109 dev eth0 src 192.168.102.47 uid 0 
+    cache 
+PING 172.26.227.59 (172.26.227.59) 56(84) bytes of data.
+64 bytes from 172.26.227.59: icmp_seq=1 ttl=63 time=0.085 ms
+64 bytes from 172.26.227.59: icmp_seq=2 ttl=63 time=0.067 ms
+
+--- 172.26.227.59 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1055ms
+rtt min/avg/max/mdev = 0.067/0.076/0.085/0.009 ms
+traceroute to 172.26.227.59 (172.26.227.59), 30 hops max, 60 byte packets
+ 1  192.168.102.109  0.049 ms  0.015 ms  0.013 ms
+ 2  172.26.227.59  0.033 ms  0.021 ms  0.022 ms
+intra 172.26.227.59
 ```
 
 Вивід кроку 3.3:
