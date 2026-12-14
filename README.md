@@ -186,16 +186,42 @@ intra 172.26.227.59
 Вивід кроку 3.3:
 
 ```text
+root@pc:/lab/work# ip link add ov0 type veth peer name ov1
+ip addr add 203.0.113.0/24 dev ov0
+ip link set ov0 up; ip link set ov1 up
+ip route
+ip route get $SRV
+ping -c 3 -W 4 $SRV
+ping -c 1 $INTRA | sed -n 2p
+curl -sS -m 5 http://$SRV/
+bash: адреса203.0.113.0/24: No such file or directory
+default via 192.168.102.1 dev eth0 
+172.26.0.0/16 via 192.168.102.109 dev eth0 
+192.168.102.0/25 dev eth0 proto kernel scope link src 192.168.102.47 
+203.0.113.44 via 192.168.102.1 dev eth0 src 192.168.102.47 uid 0 
+    cache 
+PING 203.0.113.44 (203.0.113.44) 56(84) bytes of data.
+64 bytes from 203.0.113.44: icmp_seq=1 ttl=62 time=0.109 ms
+64 bytes from 203.0.113.44: icmp_seq=2 ttl=62 time=0.101 ms
+64 bytes from 203.0.113.44: icmp_seq=3 ttl=62 time=0.080 ms
 
+--- 203.0.113.44 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2034ms
+rtt min/avg/max/mdev = 0.080/0.096/0.109/0.012 ms
+64 bytes from 172.26.227.59: icmp_seq=1 ttl=63 time=0.089 ms
+srv 203.0.113.44
+root@pc:/lab/work# ip link del ov0
+ping -c 1 $SRV | sed -n 2p
+64 bytes from 203.0.113.44: icmp_seq=1 ttl=62 time=0.079 ms
 ```
 
 | Показник | До маршруту (3.1) | Після маршруту (3.2) | З інтерфейсом `ov0` (3.3) |
 |---|---|---|---|
-| Маршрут до `intra` за `ip route get` | | | — |
-| Результат `ping` до `intra` | | | |
-| Хто надіслав повідомлення ICMP (якщо було) | | | |
-| Маршрут до `srv` за `ip route get` | — | — | |
-| Результат `ping` до `srv` | — | — | |
+| Маршрут до `intra` за `ip route get` |  |  | — |
+| Результат `ping` до `intra` |  |  |  |
+| Хто надіслав повідомлення ICMP (якщо було) |  |  |  |
+| Маршрут до `srv` за `ip route get` | — | — |  |
+| Результат `ping` до `srv` | — | — |  |
 
 Команда додавання маршруту (як виконано):
 
