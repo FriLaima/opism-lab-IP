@@ -242,31 +242,65 @@ ping -c 1 $SRV | sed -n 2p
 Вивід кроків 4.1 і 4.2:
 
 ```text
-
+root@pc:/lab/work# curl -s -w "local %{local_ip}:%{local_port}\n" http://$SRV/whoami
+lg home conntrack | grep "dport=80 "
+client 100.71.80.10:55362
+server 203.0.113.44:80
+local 192.168.102.47:55362
+tcp      6 119 TIME_WAIT src=192.168.102.47 dst=203.0.113.44 sport=55362 dport=80 src=203.0.113.44 dst=100.71.80.10 sport=80 dport=55362 [ASSURED] mark=0 use=1
+root@pc:/lab/work# lg home nat
+-P PREROUTING ACCEPT
+-P INPUT ACCEPT
+-P OUTPUT ACCEPT
+-P POSTROUTING ACCEPT
+-A PREROUTING -i wan0 -p tcp -m tcp --dport 5886 -j DNAT --to-destination 192.168.102.47:5886
+-A POSTROUTING -o wan0 -j MASQUERADE
 ```
 
 Вивід кроку 4.3:
 
 ```text
-
+root@pc:/lab/work# P=8080            
+timeout 8 tcpdump -ni eth0 "tcp[tcpflags] & tcp-syn != 0 and (port $P or port $((P+1)))" > t4.txt 2>/dev/null &
+sleep 1
+timeout 6 nc -l $P > nc1.txt &
+timeout 6 nc -l $((P+1)) > nc2.txt &
+sleep 0.5
+curl -s "http://$SRV/connect?port=$P"
+curl -s "http://$SRV/connect?port=$((P+1))"
+wait
+echo "nc1: $(cat nc1.txt)"; echo "nc2: $(cat nc2.txt)"
+cat t4.txt
+bash: порт: No such file or directory
+[1] 124
+[1]+  Exit 1                  timeout 8 tcpdump -ni eth0 "tcp[tcpflags] & tcp-syn != 0 and (port $P or port $((P+1)))" > t4.txt 2> /dev/null
+[1] 127
+[2] 128
+nc: missing port number
+[1]-  Exit 1                  timeout 6 nc -l $P > nc1.txt
+port: 1024-65535
+port: 1024-65535
+[2]+  Exit 124                timeout 6 nc -l $((P+1)) > nc2.txt
+nc1: 
+nc2: 
 ```
 
 | Показник | Значення |
 |---|---|
-| Адреса і порт клієнта за `curl` (локально) | |
-| Адреса і порт клієнта за `srv` | |
-| Що змінено при трансляції | |
-| Переадресований порт `P` | |
-| Результат `/connect` на порт `P` | |
-| Рядок, отриманий `nc` на порту `P` | |
-| Результат `/connect` на порт `P + 1` | |
+| Адреса і порт клієнта за `curl` (локально) |  |
+| Адреса і порт клієнта за `srv` |  |
+| Що змінено при трансляції |  |
+| Переадресований порт `P` |  |
+| Результат `/connect` на порт `P` |  |
+| Рядок, отриманий `nc` на порту `P` |  |
+| Результат `/connect` на порт `P + 1` |  |
 
 Запис таблиці трансляцій з кроку 4.1:
 
 | Четвірка | Адреса відправника | Порт відправника | Адреса одержувача | Порт одержувача |
 |---|---|---|---|---|
-| Перша | | | | |
-| Друга | | | | |
+| Перша |  |  |  |  |
+| Друга |  |  |  |  |
 
 1. Поясніть, що описує кожна з двох четвірок запису і як `home` використовує другу.
 
@@ -286,12 +320,12 @@ ping -c 1 $SRV | sed -n 2p
 
 | Адреса | Результат `ping` | Помилка `curl` і `total` | Останній крок `traceroute` | Хто надіслав ICMP | Спосіб поведінки |
 |---|---|---|---|---|---|
-| T1 | | | | | |
-| T2 | | | | | |
-| T3 | | | | | |
-| T4 | | | | | |
-| T5 | | | | | |
-| T6 | | | | | |
+| T1 |  |  |  |  |  |
+| T2 |  |  |  |  |  |
+| T3 |  |  |  |  |  |
+| T4 |  |  |  |  |  |
+| T5 |  |  |  |  |  |
+| T6 |  |  |  |  |  |
 
 Маршрут, що спричиняє петлю (рядок з `lg … route`):
 
