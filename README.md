@@ -260,7 +260,7 @@ root@pc:/lab/work# lg home nat
 Вивід кроку 4.3:
 
 ```text
-root@pc:/lab/work# P=8080            
+root@pc:/lab/work# P=5886
 timeout 8 tcpdump -ni eth0 "tcp[tcpflags] & tcp-syn != 0 and (port $P or port $((P+1)))" > t4.txt 2>/dev/null &
 sleep 1
 timeout 6 nc -l $P > nc1.txt &
@@ -271,18 +271,19 @@ curl -s "http://$SRV/connect?port=$((P+1))"
 wait
 echo "nc1: $(cat nc1.txt)"; echo "nc2: $(cat nc2.txt)"
 cat t4.txt
-bash: порт: No such file or directory
-[1] 124
-[1]+  Exit 1                  timeout 8 tcpdump -ni eth0 "tcp[tcpflags] & tcp-syn != 0 and (port $P or port $((P+1)))" > t4.txt 2> /dev/null
-[1] 127
-[2] 128
-nc: missing port number
-[1]-  Exit 1                  timeout 6 nc -l $P > nc1.txt
-port: 1024-65535
-port: 1024-65535
-[2]+  Exit 124                timeout 6 nc -l $((P+1)) > nc2.txt
-nc1: 
+[1]+  Exit 124                timeout 8 tcpdump -ni eth0 "tcp[tcpflags] & tcp-syn != 0 and (port $P or port $((P+1)))" > t4.txt 2> /dev/null
+[1] 128
+[2] 131
+[3] 132
+connect 100.71.80.10:5886: connected
+[2]-  Done                    timeout 6 nc -l $P > nc1.txt
+connect 100.71.80.10:5887: refused
+[1]-  Exit 124                timeout 8 tcpdump -ni eth0 "tcp[tcpflags] & tcp-syn != 0 and (port $P or port $((P+1)))" > t4.txt 2> /dev/null
+[3]+  Exit 124                timeout 6 nc -l $((P+1)) > nc2.txt
+nc1: srv 94f8997f
 nc2: 
+17:13:44.713306 IP 203.0.113.44.45464 > 192.168.102.47.5886: Flags [S], seq 1446028135, win 64240, options [mss 1460,sackOK,TS val 2803090695 ecr 0,nop,wscale 7], length 0
+17:13:44.713316 IP 192.168.102.47.5886 > 203.0.113.44.45464: Flags [S.], seq 2781871499, ack 1446028136, win 65160, options [mss 1460,sackOK,TS val 2215735242 ecr 2803090695,nop,wscale 7], length 0
 ```
 
 | Показник | Значення |
