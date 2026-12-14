@@ -416,23 +416,56 @@ code=200 total=0.000694
 Вивід кроків 6.1 і 6.2:
 
 ```text
+root@pc:/lab/work# ping -c 1 -M do -s 1472 $SRV
+ip route get $SRV
+PING 203.0.113.44 (203.0.113.44) 1472(1500) bytes of data.
+From 192.168.102.1 icmp_seq=1 Frag needed and DF set (mtu = 1460)
 
+--- 203.0.113.44 ping statistics ---
+1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
+
+203.0.113.44 via 192.168.102.1 dev eth0 src 192.168.102.47 uid 0 
+    cache expires 599sec mtu 1460
+root@pc:/lab/work# ping -c 1 -M do -s 1432 $SRV | sed -n 2p
+ping -c 1 -M do -s 1433 $SRV
+tracepath -n $SRV
+1440 bytes from 203.0.113.44: icmp_seq=1 ttl=62 time=0.128 ms
+PING 203.0.113.44 (203.0.113.44) 1433(1461) bytes of data.
+ping: local error: message too long, mtu=1460
+
+--- 203.0.113.44 ping statistics ---
+1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
+
+ 1?: [LOCALHOST]                      pmtu 1500
+ 1:  192.168.102.1                                         0.065ms 
+ 1:  192.168.102.1                                         0.024ms 
+ 2:  192.168.102.1                                         0.028ms pmtu 1460
+ 2:  100.71.80.9                                           0.046ms 
+ 3:  203.0.113.44                                          0.059ms reached
+     Resume: pmtu 1460 hops 3 back 3
+root@pc:/lab/work# ping -c 2 -W 1 -M do -s 1472 $INTRA
+PING 172.26.227.59 (172.26.227.59) 1472(1500) bytes of data.
+From 192.168.102.1 icmp_seq=1 Frag needed and DF set (mtu = 1460)
+ping: local error: message too long, mtu=1460
+
+--- 172.26.227.59 ping statistics ---
+2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1064ms
 ```
 
 Спроби пошуку межі для `intra`:
 
 | № | Обсяг даних `-s` | Відповідь отримано (1 / 0) |
 |---|---|---|
-| 1 | 1400 | |
-| | | |
+| 1 | 1400 |  |
+|  |  |  |
 
 | Показник | `srv` | `intra` |
 |---|---|---|
-| Найбільший обсяг даних, що проходить | | |
-| MTU шляху | | |
-| Вузол, на якому шлях звужується | | |
-| Чи надійшло повідомлення Fragmentation Needed | | |
-| Значення `mtu` у `ip route get` після перевірки | | |
+| Найбільший обсяг даних, що проходить |  |  |
+| MTU шляху |  |  |
+| Вузол, на якому шлях звужується |  |  |
+| Чи надійшло повідомлення Fragmentation Needed |  |  |
+| Значення `mtu` у `ip route get` після перевірки |  |  |
 
 Вивід кроків 6.3 і 6.4:
 
