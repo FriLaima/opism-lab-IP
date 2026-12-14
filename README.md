@@ -448,6 +448,28 @@ PING 172.26.227.59 (172.26.227.59) 1472(1500) bytes of data.
 
 --- 172.26.227.59 ping statistics ---
 2 packets transmitted, 0 received, 100% packet loss, time 1033ms
+root@pc:/lab/work# ip route get $INTRA
+tracepath -n -m 4 $INTRA
+lg vpn link
+lg vpn filter
+172.26.227.59 via 192.168.102.1 dev eth0 src 192.168.102.47 uid 0 
+    cache 
+ 1?: [LOCALHOST]                      pmtu 1500
+ 1:  192.168.102.1                                         0.103ms 
+ 1:  192.168.102.1                                         0.021ms 
+ 2:  192.168.102.1                                         0.026ms pmtu 1460
+ 2:  no reply
+ 3:  no reply
+ 4:  no reply
+     Too many hops: pmtu 1460
+     Resume: pmtu 1460 
+lo       mtu 65536  UNKNOWN
+corp0    mtu 1360   UP
+lan0     mtu 1500   UP
+-P INPUT ACCEPT
+-P FORWARD ACCEPT
+-P OUTPUT ACCEPT
+-A OUTPUT -p icmp -m icmp --icmp-type 3/4 -j DROP
 ```
 
 Спроби пошуку межі для `intra`:
@@ -468,7 +490,22 @@ PING 172.26.227.59 (172.26.227.59) 1472(1500) bytes of data.
 Вивід кроків 6.3 і 6.4:
 
 ```text
-
+root@pc:/lab/work# head -c 1000000 /dev/zero > up.bin
+for u in http://$SRV/ http://$INTRA/; do
+  curl -sS -m 10 --data-binary @up.bin -w "code=%{http_code} sent=%{size_upload} time=%{time_total}\n" $u
+done
+curl: (28) Connection timed out after 10001 milliseconds
+code=000 sent=0 time=10.001831
+curl: (28) Connection timed out after 10002 milliseconds
+code=000 sent=0 time=10.002350
+root@pc:/lab/work# ip route change 172.26.0.0/16 via $VPN mtu <MTU>
+ip route
+curl -sS -m 10 --data-binary @up.bin -w "code=%{http_code} sent=%{size_upload} time=%{time_total}\n" http://$INTRA/
+bash: syntax error near unexpected token `newline'
+default via 192.168.102.1 dev eth0 
+192.168.102.0/25 dev eth0 proto kernel scope link src 192.168.102.47 
+curl: (28) Connection timed out after 10002 milliseconds
+code=000 sent=0 time=10.002240
 ```
 
 1. Яке значення MTU має інтерфейс `home`, через який проходить пакет до `srv`? Підтвердіть виводом `lg`.
