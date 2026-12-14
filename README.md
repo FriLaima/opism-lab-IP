@@ -425,11 +425,11 @@ From 192.168.102.1 icmp_seq=1 Frag needed and DF set (mtu = 1460)
 1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
 
 203.0.113.44 via 192.168.102.1 dev eth0 src 192.168.102.47 uid 0 
-    cache expires 599sec mtu 1460
+    cache expires 599sec mtu 1460 
 root@pc:/lab/work# ping -c 1 -M do -s 1432 $SRV | sed -n 2p
 ping -c 1 -M do -s 1433 $SRV
 tracepath -n $SRV
-1440 bytes from 203.0.113.44: icmp_seq=1 ttl=62 time=0.128 ms
+1440 bytes from 203.0.113.44: icmp_seq=1 ttl=62 time=0.174 ms
 PING 203.0.113.44 (203.0.113.44) 1433(1461) bytes of data.
 ping: local error: message too long, mtu=1460
 
@@ -437,12 +437,12 @@ ping: local error: message too long, mtu=1460
 1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
 
  1?: [LOCALHOST]                      pmtu 1500
- 1:  192.168.102.1                                         0.065ms 
- 1:  192.168.102.1                                         0.024ms 
- 2:  192.168.102.1                                         0.028ms pmtu 1460
- 2:  100.71.80.9                                           0.046ms 
- 3:  203.0.113.44                                          0.059ms reached
-     Resume: pmtu 1460 hops 3 back 3
+ 1:  192.168.102.1                                         0.071ms 
+ 1:  192.168.102.1                                         0.022ms 
+ 2:  192.168.102.1                                         0.026ms pmtu 1460
+ 2:  100.71.80.9                                           0.050ms 
+ 3:  203.0.113.44                                          0.065ms reached
+     Resume: pmtu 1460 hops 3 back 3 
 root@pc:/lab/work# ping -c 2 -W 1 -M do -s 1472 $INTRA
 PING 172.26.227.59 (172.26.227.59) 1472(1500) bytes of data.
 
