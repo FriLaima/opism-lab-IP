@@ -316,7 +316,80 @@ nc2:
 Вивід кроку 5.1 (дозволено скоротити повтори однакових рядків `ping`, позначивши пропуск `…`):
 
 ```text
-
+root@pc:/lab/work# for t in $T1 $T2 $T3 $T4 $T5 $T6; do
+  echo "=== $t"
+  ping -c 3 -W 4 $t | grep -vE '^$|^PING|^rtt'
+  curl -sS -o /dev/null --connect-timeout 5 -m 6 -w 'code=%{http_code} total=%{time_total}\n' http://$t/ 2>&1
+  traceroute -n -q 1 -w 1 -m 6 $t | tail -n +2
+done
+=== 203.0.113.5
+--- 203.0.113.5 ping statistics ---
+3 packets transmitted, 0 received, 100% packet loss, time 2025ms
+curl: (28) Failed to connect to 203.0.113.5 port 80 after 5002 ms: Timeout was reached
+code=000 total=5.002961
+ 1  192.168.102.1  0.058 ms
+ 2  100.71.80.9  0.049 ms
+ 3  *
+ 4  *
+ 5  *
+ 6  *
+=== 203.0.113.226
+From 100.71.80.9 icmp_seq=1 Destination Host Unreachable
+From 100.71.80.9 icmp_seq=2 Destination Host Unreachable
+From 100.71.80.9 icmp_seq=3 Destination Host Unreachable
+--- 203.0.113.226 ping statistics ---
+3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2071ms
+pipe 3
+curl: (7) Failed to connect to 203.0.113.226 port 80 after 3066 ms: Couldn't connect to server
+code=000 total=3.066894
+ 1  192.168.102.1  0.080 ms
+ 2  100.71.80.9  0.043 ms
+ 3  *
+ 4  *
+ 5  *
+ 6  *
+=== 203.0.113.240
+From 100.71.80.9 icmp_seq=1 Packet filtered
+From 100.71.80.9 icmp_seq=2 Packet filtered
+From 100.71.80.9 icmp_seq=3 Packet filtered
+--- 203.0.113.240 ping statistics ---
+3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2064ms
+curl: (7) Failed to connect to 203.0.113.240 port 80 after 0 ms: Couldn't connect to server
+code=000 total=0.000147
+ 1  192.168.102.1  0.040 ms
+ 2  100.71.80.9  0.037 ms
+ 3  100.71.80.9  0.030 ms !X
+=== 203.0.113.127
+--- 203.0.113.127 ping statistics ---
+3 packets transmitted, 0 received, 100% packet loss, time 2034ms
+code=200 total=0.000765
+ 1  192.168.102.1  0.039 ms
+ 2  100.71.80.9  0.034 ms
+ 3  203.0.113.127  0.060 ms
+=== 192.0.2.204
+From 100.71.80.9 icmp_seq=1 Time to live exceeded
+From 100.71.80.9 icmp_seq=2 Time to live exceeded
+From 100.71.80.9 icmp_seq=3 Time to live exceeded
+--- 192.0.2.204 ping statistics ---
+3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2066ms
+curl: (7) Failed to connect to 192.0.2.204 port 80 after 0 ms: Couldn't connect to server
+code=000 total=0.000310
+ 1  192.168.102.1  0.045 ms
+ 2  100.71.80.9  0.034 ms
+ 3  203.0.113.44  0.039 ms
+ 4  100.71.80.9  0.036 ms
+ 5  203.0.113.44  0.042 ms
+ 6  100.71.80.9  0.039 ms
+=== 203.0.113.161
+64 bytes from 203.0.113.161: icmp_seq=1 ttl=62 time=0.084 ms
+64 bytes from 203.0.113.161: icmp_seq=2 ttl=62 time=0.085 ms
+64 bytes from 203.0.113.161: icmp_seq=3 ttl=62 time=0.098 ms
+--- 203.0.113.161 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2050ms
+code=200 total=0.000694
+ 1  192.168.102.1  0.033 ms
+ 2  100.71.80.9  0.023 ms
+ 3  203.0.113.161  0.028 ms
 ```
 
 | Адреса | Результат `ping` | Помилка `curl` і `total` | Останній крок `traceroute` | Хто надіслав ICMP | Спосіб поведінки |
