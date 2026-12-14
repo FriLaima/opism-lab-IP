@@ -445,11 +445,9 @@ ping: local error: message too long, mtu=1460
      Resume: pmtu 1460 hops 3 back 3
 root@pc:/lab/work# ping -c 2 -W 1 -M do -s 1472 $INTRA
 PING 172.26.227.59 (172.26.227.59) 1472(1500) bytes of data.
-From 192.168.102.1 icmp_seq=1 Frag needed and DF set (mtu = 1460)
-ping: local error: message too long, mtu=1460
 
 --- 172.26.227.59 ping statistics ---
-2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1064ms
+2 packets transmitted, 0 received, 100% packet loss, time 1033ms
 ```
 
 Спроби пошуку межі для `intra`:
